@@ -1,0 +1,1588 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kabelo Modimoeng | Data Engineer</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-dark: #0a0b10;
+            --bg-card: #16181d;
+            --text-main: #ffffff;
+            --text-muted: #d1d5db;
+            /* Lightened for better contrast */
+            --accent-cyan: #00e5ff;
+            --accent-blue: #007bff;
+            --orb-glow: radial-gradient(circle, rgba(0, 229, 255, 0.15) 0%, rgba(10, 11, 16, 0) 70%);
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Ambient Background Glows (Blue Orbs) */
+        body::before {
+            content: '';
+            position: fixed;
+            top: -10%;
+            left: -10%;
+            width: 50vw;
+            height: 50vw;
+            background: var(--orb-glow);
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        body::after {
+            content: '';
+            position: fixed;
+            bottom: -10%;
+            right: -10%;
+            width: 60vw;
+            height: 60vw;
+            background: radial-gradient(circle, rgba(0, 123, 255, 0.1) 0%, rgba(10, 11, 16, 0) 70%);
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        /* Typography */
+        h1,
+        h2,
+        h3,
+        h5 {
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+
+        .text-accent {
+            color: var(--accent-cyan);
+        }
+
+        /* Override Bootstrap's default dark grey text-muted */
+        .text-muted {
+            color: var(--text-muted) !important;
+        }
+
+        /* Navbar - Floating Style */
+        .navbar {
+            background-color: transparent;
+            /* Transparent background */
+            border-bottom: none;
+            padding-top: 1.5rem;
+            pointer-events: none;
+            /* Let clicks pass through empty space */
+        }
+
+        /* The floating toggler button */
+        .navbar-toggler {
+            pointer-events: auto;
+            /* Re-enable clicks for the button */
+            background-color: rgba(22, 24, 29, 0.8);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            /* Make it circular */
+            width: 50px;
+            height: 50px;
+            padding: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .navbar-toggler:hover {
+            background-color: var(--accent-cyan);
+            border-color: var(--accent-cyan);
+            transform: scale(1.1);
+        }
+
+        /* Invert the hamburger icon color on hover (since cyan is bright) */
+        .navbar-toggler:hover .navbar-toggler-icon {
+            filter: brightness(0) invert(0);
+        }
+
+        .navbar-toggler:focus {
+            box-shadow: 0 0 15px rgba(0, 229, 255, 0.5);
+            outline: none;
+        }
+
+        /* The expanded menu styling */
+        .navbar-collapse {
+            pointer-events: auto;
+            background-color: rgba(22, 24, 29, 0.95);
+            backdrop-filter: blur(20px);
+            padding: 1.5rem;
+            border-radius: 1rem;
+            margin-top: 1rem;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+            /* Align to the right */
+            position: absolute;
+            top: 100%;
+            right: 12px;
+            /* Align with container padding approx */
+            min-width: 250px;
+            text-align: right;
+        }
+
+        .nav-link {
+            color: var(--text-muted) !important;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: color 0.3s ease;
+            padding: 0.5rem 0;
+            /* More spacing for vertical list */
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            color: var(--accent-cyan) !important;
+        }
+
+        /* Buttons */
+        .btn-cyan {
+            background-color: var(--accent-cyan);
+            color: #000;
+            font-weight: 600;
+            border-radius: 50px;
+            padding: 10px 30px;
+            border: none;
+            box-shadow: 0 0 15px rgba(0, 229, 255, 0.3);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .btn-cyan:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 25px rgba(0, 229, 255, 0.5);
+            background-color: #33ebff;
+            color: #000;
+        }
+
+        /* Cards */
+        .dark-card {
+            background-color: var(--bg-card);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 2rem;
+            transition: transform 0.3s;
+        }
+
+        .dark-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--accent-cyan);
+        }
+
+        /* Horizontal Scroll Reel Styles */
+        .project-reel {
+            display: flex;
+            overflow-x: auto;
+            gap: 2rem;
+            /* Added 5vw padding on sides to ensure first/last items can center perfectly */
+            padding: 1rem 5vw 2rem 5vw;
+            scroll-behavior: smooth;
+            -webkit-overflow-scrolling: touch;
+            scroll-snap-type: x mandatory;
+        }
+
+        /* Styled Scrollbar */
+        .project-reel::-webkit-scrollbar {
+            height: 6px;
+        }
+
+        .project-reel::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            margin: 0 20px;
+        }
+
+        .project-reel::-webkit-scrollbar-thumb {
+            background: var(--accent-cyan);
+            border-radius: 10px;
+        }
+
+        .project-reel::-webkit-scrollbar-thumb:hover {
+            background: #33ebff;
+            cursor: grab;
+        }
+
+        .project-card-wrapper {
+            min-width: 320px;
+            /* Mobile width */
+            max-width: 450px;
+            flex: 0 0 auto;
+            scroll-snap-align: center;
+        }
+
+        @media (min-width: 992px) {
+            .project-card-wrapper {
+                min-width: 500px;
+                /* Desktop width */
+            }
+        }
+
+        /* Skills Icons Grid */
+        .skill-icon-box {
+            background-color: var(--bg-card);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            transition: 0.3s;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .skill-icon-box:hover {
+            border-color: var(--accent-cyan);
+            box-shadow: 0 0 15px rgba(0, 229, 255, 0.1);
+        }
+
+        .skill-icon-box i {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            color: var(--text-main);
+        }
+
+        .skill-name {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Timeline (Education/Experience) */
+        .timeline-item {
+            border-left: 2px solid var(--accent-cyan);
+            padding-left: 30px;
+            margin-bottom: 40px;
+            position: relative;
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -11px;
+            top: 0;
+            width: 20px;
+            height: 20px;
+            background-color: var(--bg-dark);
+            border: 4px solid var(--accent-cyan);
+            border-radius: 50%;
+        }
+
+        .timeline-date {
+            font-size: 0.85rem;
+            color: var(--accent-cyan);
+            font-weight: 600;
+            margin-bottom: 5px;
+            display: block;
+        }
+
+        /* Proficiency Bars */
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .progress {
+            height: 10px;
+            background-color: #2a2d35;
+            border-radius: 5px;
+            margin-bottom: 25px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            background: linear-gradient(90deg, var(--accent-cyan), var(--accent-blue));
+            box-shadow: 0 0 10px rgba(0, 229, 255, 0.4);
+        }
+
+        /* Footer */
+        footer {
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            background-color: #050508;
+        }
+
+        /* Project Image styling */
+        .project-img-wrapper {
+            overflow: hidden;
+            border-radius: 10px;
+            margin-bottom: 15px;
+        }
+
+        .project-img-wrapper img {
+            transition: transform 0.5s ease;
+            width: 100%;
+        }
+
+        .dark-card:hover .project-img-wrapper img {
+            transform: scale(1.05);
+        }
+
+        /* Hero Section Adjustment */
+        #home {
+            /* Increase top padding to push content down away from the menu button */
+            padding-top: 15vh !important;
+            /* Removed bottom padding to bring Toolbox immediately closer */
+            padding-bottom: 0 !important;
+        }
+
+        /* Certifications Specific Styles (Horizontal & Compact) */
+        .cert-card-wrapper {
+            min-width: 340px;
+            max-width: 400px;
+            flex: 0 0 auto;
+            scroll-snap-align: center;
+        }
+
+        .cert-card {
+            background-color: var(--bg-card);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            padding: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            height: 100%;
+            transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .cert-card:hover {
+            transform: translateY(-2px);
+            border-color: var(--accent-cyan);
+            box-shadow: 0 5px 15px rgba(0, 229, 255, 0.1);
+        }
+
+        /* Digital Badge Styles */
+        .digital-badge {
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            padding: 15px;
+        }
+
+        .digital-badge:hover {
+            transform: scale(1.05);
+            border-color: var(--accent-cyan);
+            box-shadow: 0 0 20px rgba(0, 229, 255, 0.2);
+            background: rgba(0, 229, 255, 0.05);
+        }
+
+        .digital-badge img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.3));
+        }
+
+        /* Badge Tooltip Label */
+        .digital-badge::after {
+            content: attr(data-title);
+            position: absolute;
+            bottom: -30px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            opacity: 0;
+            transition: opacity 0.3s;
+            white-space: nowrap;
+        }
+
+        .digital-badge:hover::after {
+            opacity: 1;
+            bottom: 10px;
+            /* slides up */
+        }
+
+        /* ... existing cert code ... */
+
+        /* Project Horizontal Card Styles (Smaller Ticket Style) */
+        .project-card-wrapper {
+            /* Mobile: Use 75% of the container width for a smaller, more focused card */
+            width: 75%;
+            max-width: 450px;
+            /* Reduced from 600px for a more compact desktop look */
+            flex: 0 0 auto;
+            scroll-snap-align: center;
+            scroll-snap-stop: always;
+        }
+
+        /* General Horizontal Scroll Reel Styles */
+        .project-reel {
+            display: flex;
+            overflow-x: auto;
+            gap: 1.5rem;
+            scroll-behavior: smooth;
+            -webkit-overflow-scrolling: touch;
+            scroll-snap-type: x mandatory;
+        }
+
+        /* Specific Padding for Projects Section to Center Smaller Cards */
+        #projects .project-reel {
+            /* Mobile Padding Calculation:
+               Card width = 75%
+               Remaining space = 25%
+               Padding needed to center = 25% / 2 = 12.5% on each side
+            */
+            padding: 1rem 12.5% 2rem 12.5%;
+        }
+
+        /* Specific Padding for Certifications Section (Keeps its own logic) */
+        #certifications .project-reel {
+            padding: 1rem 1rem 2rem 1rem;
+            /* Standard padding for certs */
+        }
+
+        @media (min-width: 768px) {
+            #certifications .project-reel {
+                padding: 1rem calc(50% - 200px) 2rem calc(50% - 200px);
+                /* Center 400px cert cards */
+            }
+
+            .project-card-wrapper {
+                width: 450px;
+                /* Desktop: fixed width reduced */
+            }
+
+            #projects .project-reel {
+                /* Desktop Padding Calculation:
+                   Center point = 50%
+                   Half of card width = 225px
+                   Padding = 50% - 225px
+                */
+                padding: 1rem calc(50% - 225px) 2rem calc(50% - 225px);
+            }
+        }
+
+        .project-horizontal-card {
+            background-color: var(--bg-card);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            padding: 1.25rem;
+            /* Slightly reduced padding */
+            display: flex;
+            flex-direction: column;
+            /* Stack on very small screens */
+            gap: 1.25rem;
+            height: 100%;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        @media (min-width: 576px) {
+            .project-horizontal-card {
+                flex-direction: row;
+                /* Side by side on larger mobile/desktop */
+                align-items: center;
+            }
+        }
+
+        .project-horizontal-card:hover {
+            border-color: var(--accent-cyan);
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 229, 255, 0.15);
+        }
+
+        .project-h-img {
+            width: 100%;
+            height: 180px;
+            border-radius: 12px;
+            overflow: hidden;
+            flex-shrink: 0;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background-color: #000;
+        }
+
+        @media (min-width: 576px) {
+            .project-h-img {
+                width: 180px;
+                /* Reduced width to match smaller card */
+                height: 140px;
+                /* Reduced height */
+            }
+        }
+
+        .project-h-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s;
+        }
+
+        /* Project Horizontal Card Styles (Updated to match Certs Size) */
+        .project-card-wrapper {
+            /* Match Cert dimensions exactly */
+            min-width: 340px;
+            max-width: 400px;
+            flex: 0 0 auto;
+            scroll-snap-align: center;
+            scroll-snap-stop: always;
+        }
+
+        /* General Horizontal Scroll Reel Styles */
+        .project-reel {
+            display: flex;
+            overflow-x: auto;
+            gap: 1.5rem;
+            scroll-behavior: smooth;
+            -webkit-overflow-scrolling: touch;
+            scroll-snap-type: x mandatory;
+        }
+
+        /* Specific Padding for Projects Section */
+        #projects .project-reel {
+            /* Standard padding on mobile, same as certs */
+            padding: 1rem 1rem 2rem 1rem;
+        }
+
+        /* Specific Padding for Certifications Section */
+        #certifications .project-reel {
+            padding: 1rem 1rem 2rem 1rem;
+        }
+
+        @media (min-width: 768px) {
+
+            /* Center logic for 400px cards (50% - 200px) */
+            #certifications .project-reel,
+            #projects .project-reel {
+                padding: 1rem calc(50% - 200px) 2rem calc(50% - 200px);
+            }
+        }
+
+        .project-horizontal-card {
+            background-color: var(--bg-card);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            /* Matched cert radius roughly */
+            padding: 1rem;
+            /* Reduced from 1.25rem to match certs */
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            /* Reduced gap */
+            height: 100%;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        @media (min-width: 576px) {
+            .project-horizontal-card {
+                flex-direction: row;
+                align-items: center;
+            }
+        }
+
+        .project-horizontal-card:hover {
+            border-color: var(--accent-cyan);
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 229, 255, 0.15);
+        }
+
+        .project-h-img {
+            width: 100%;
+            height: 160px;
+            border-radius: 8px;
+            overflow: hidden;
+            flex-shrink: 0;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background-color: #000;
+        }
+
+        @media (min-width: 576px) {
+            .project-h-img {
+                width: 120px;
+                /* Smaller thumbnail to fit smaller card */
+                height: 90px;
+            }
+        }
+
+        .project-h-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s;
+        }
+
+        .project-horizontal-card:hover .project-h-img img {
+            transform: scale(1.1);
+        }
+
+        .project-h-info {
+            flex-grow: 1;
+        }
+
+        .project-h-info h4 {
+            color: #fff;
+            margin-bottom: 0.25rem;
+            font-size: 1rem;
+            /* Compact font size */
+        }
+
+        .project-h-info p {
+            font-size: 0.8rem;
+            line-height: 1.4;
+            margin-bottom: 0.5rem;
+        }
+
+        /* Project Links Styling (New) */
+        .project-links a {
+            color: var(--text-muted);
+            font-size: 1rem;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.05);
+            text-decoration: none;
+        }
+
+        .project-links a:hover {
+            color: #000;
+            /* Dark text for contrast */
+            background-color: var(--accent-cyan);
+            transform: translateY(-2px);
+            box-shadow: 0 0 10px rgba(0, 229, 255, 0.4);
+        }
+
+        /* Cursor Animation */
+        .typing-cursor {
+            display: inline-block;
+            width: 4px;
+            height: 1em;
+            background-color: var(--accent-cyan);
+            margin-left: 5px;
+            animation: blink 0.8s infinite;
+            vertical-align: middle;
+        }
+
+        @keyframes blink {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0;
+            }
+        }
+
+        /* --- Tech Graphic Animation Styles (Updated: Pipeline Cards) --- */
+        .tech-graphic-container {
+            width: 100%;
+            max-width: 600px;
+            /* Increased width for cards */
+            height: 350px;
+            position: relative;
+            margin: 0 auto;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            /* Ensure horizontal layout stays intact on mobile by scaling down */
+            transform-origin: center center;
+        }
+
+        @media (max-width: 576px) {
+            .tech-graphic-container {
+                transform: scale(0.65);
+                /* Scale down for mobile to fit 3 cards in row */
+            }
+        }
+
+        /* Pipeline Wrapper */
+        .pipeline-wrapper {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            /* Small gap, mostly handled by connectors */
+            position: relative;
+            z-index: 10;
+        }
+
+        /* Pipeline Cards */
+        .pipeline-card {
+            background: rgba(22, 24, 29, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 1.5rem 1rem;
+            width: 120px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            position: relative;
+            z-index: 2;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(5px);
+        }
+
+        /* Hover effect for static cards */
+        .pipeline-card:hover {
+            border-color: var(--accent-cyan);
+            box-shadow: 0 0 20px rgba(0, 229, 255, 0.2);
+            transform: translateY(-5px);
+        }
+
+        .pipeline-card i {
+            font-size: 2rem;
+            color: var(--accent-cyan);
+            filter: drop-shadow(0 0 5px rgba(0, 229, 255, 0.3));
+            transition: all 0.3s ease;
+        }
+
+        .pipeline-card:hover i {
+            color: #fff;
+            filter: drop-shadow(0 0 8px rgba(0, 229, 255, 0.6));
+        }
+
+        .pipeline-card h5 {
+            font-size: 0.85rem;
+            margin: 0;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 600;
+            color: var(--text-muted);
+            transition: color 0.3s ease;
+        }
+
+        .pipeline-card:hover h5 {
+            color: #fff;
+        }
+
+        /* Connector Pipes */
+        .connector {
+            width: 40px;
+            /* Shorter for card layout */
+            height: 4px;
+            background: rgba(255, 255, 255, 0.1);
+            position: relative;
+            border-radius: 10px;
+            overflow: hidden;
+            z-index: 1;
+            opacity: 1;
+            /* Ensure visible by default */
+        }
+
+        .pipeline-card h5 {
+            font-size: 0.85rem;
+            margin: 0;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        /* Connector Pipes */
+        .connector {
+            width: 40px;
+            /* Shorter for card layout */
+            height: 4px;
+            background: rgba(255, 255, 255, 0.1);
+            position: relative;
+            border-radius: 10px;
+            overflow: hidden;
+            z-index: 1;
+        }
+
+        /* Flowing Data Particles */
+        .data-stream {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 40%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, var(--accent-cyan), transparent);
+            animation: flow-data 1.5s linear infinite;
+        }
+
+        /* Background Decor */
+        .bg-bubble {
+            position: absolute;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, rgba(0, 229, 255, 0.1), rgba(0, 123, 255, 0.05));
+            filter: blur(2px);
+            z-index: 0;
+            animation: bubble-float 10s infinite linear;
+        }
+
+        .b1 {
+            width: 60px;
+            height: 60px;
+            top: 10%;
+            right: 20%;
+            animation-duration: 8s;
+        }
+
+        .b2 {
+            width: 40px;
+            height: 40px;
+            bottom: 20%;
+            left: 10%;
+            animation-duration: 12s;
+        }
+
+        .b3 {
+            width: 90px;
+            height: 90px;
+            top: 60%;
+            right: 0%;
+            animation-duration: 15s;
+        }
+
+        .b4 {
+            width: 30px;
+            height: 30px;
+            top: 20%;
+            left: 20%;
+            animation-duration: 9s;
+        }
+
+        /* Animations */
+        @keyframes flow-data {
+            0% {
+                left: -50%;
+                opacity: 0;
+            }
+
+            50% {
+                opacity: 1;
+            }
+
+            100% {
+                left: 150%;
+                opacity: 0;
+            }
+        }
+
+        @keyframes bubble-float {
+            0% {
+                transform: translateY(0) scale(1);
+            }
+
+            50% {
+                transform: translateY(-20px) scale(1.05);
+            }
+
+            100% {
+                transform: translateY(0) scale(1);
+            }
+        }
+    </style>
+</head>
+
+<body data-bs-spy="scroll" data-bs-target="#navbar" data-bs-offset="100">
+
+    <!-- Navigation -->
+    <!-- Removed navbar-expand-lg to force collapsed state (hamburger) on all screens -->
+    <nav class="navbar fixed-top" id="navbar">
+        <div class="container position-relative">
+            <!-- Brand removed as requested -->
+
+            <!-- Toggler aligned to the end (right) -->
+            <button class="navbar-toggler ms-auto navbar-dark" type="button" data-bs-toggle="collapse"
+                data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav">
+                    <li class="nav-item"><a class="nav-link active" href="#home">Home</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#skills">Skills</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#experience">Experience</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#certifications">Certifications</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#projects">Projects</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#contact">Contact</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <!-- Removed 'min-vh-100' so the section height collapses to fit content, reducing whitespace -->
+    <section id="home" class="d-flex align-items-center pt-5">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-6 mb-5 mb-lg-0">
+                    <!-- Typing Effect for Name -->
+                    <h1 class="display-3 mb-2 text-white" style="min-height: 1.2em;">
+                        <span id="typewriter-text"></span><span class="typing-cursor"></span>
+                    </h1>
+                    <!-- New Subtitle -->
+                    <h3 class="text-accent mb-4">Data Engineer</h3>
+
+                    <p class="lead text-muted mb-5" style="max-width: 500px;">
+                        A certified <strong>Data Engineer</strong> specializing in Azure Cloud, building robust ETL
+                        pipelines, and transforming raw data into business intelligence.
+                    </p>
+                    <div class="d-flex gap-3">
+                        <a href="#projects" class="btn btn-cyan">View Work</a>
+                        <a href="https://www.linkedin.com/in/kabelo-modimoeng" target="_blank"
+                            class="btn btn-outline-light rounded-pill px-4 py-2" style="border-width: 2px;">LinkedIn</a>
+                    </div>
+                </div>
+                <div class="col-lg-6 text-center position-relative">
+
+                    <!-- Animated Tech Graphic (Pipeline Version) -->
+                    <div class="tech-graphic-container">
+
+                        <!-- Background Bubbles -->
+                        <div class="bg-bubble b1"></div>
+                        <div class="bg-bubble b2"></div>
+                        <div class="bg-bubble b3"></div>
+                        <div class="bg-bubble b4"></div>
+
+                        <!-- Pipeline Flow -->
+                        <div class="pipeline-wrapper">
+
+                            <!-- Card 1: Ingest -->
+                            <div class="pipeline-card" id="card-ingest">
+                                <i class="bi bi-database-fill"></i>
+                                <h5>Ingest</h5>
+                            </div>
+
+                            <!-- Connector -->
+                            <div class="connector">
+                                <div class="data-stream"></div>
+                            </div>
+
+                            <!-- Card 2: Process -->
+                            <div class="pipeline-card" id="card-process">
+                                <i class="bi bi-gear-wide-connected"></i>
+                                <h5>Process</h5>
+                            </div>
+
+                            <!-- Connector -->
+                            <div class="connector">
+                                <div class="data-stream" style="animation-delay: 0.75s;"></div>
+                            </div>
+
+                            <!-- Card 3: Serve -->
+                            <div class="pipeline-card" id="card-serve">
+                                <i class="bi bi-bar-chart-line-fill"></i>
+                                <h5>Serve</h5>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Skills Grid Section -->
+    <section id="skills" class="py-5">
+        <div class="container">
+            <div class="text-center mb-5">
+                <h6 class="text-accent text-uppercase letter-spacing-2">My Toolbox</h6>
+                <h2 class="text-white">Skills & Technologies</h2>
+            </div>
+
+            <div class="row g-4 row-cols-2 row-cols-md-4">
+                <!-- Skill 1 -->
+                <div class="col">
+                    <div class="skill-icon-box">
+                        <i class="bi bi-microsoft text-info"></i>
+                        <span class="skill-name">Azure</span>
+                    </div>
+                </div>
+                <!-- Skill 2 -->
+                <div class="col">
+                    <div class="skill-icon-box">
+                        <i class="bi bi-database-fill text-warning"></i>
+                        <span class="skill-name">SQL / Data Warehousing</span>
+                    </div>
+                </div>
+                <!-- Skill 3 -->
+                <div class="col">
+                    <div class="skill-icon-box">
+                        <i class="bi bi-filetype-py text-primary"></i>
+                        <span class="skill-name">Python / PySpark</span>
+                    </div>
+                </div>
+                <!-- Skill 4 -->
+                <div class="col">
+                    <div class="skill-icon-box">
+                        <i class="bi bi-gear-wide-connected text-light"></i>
+                        <span class="skill-name">ETL Pipelines</span>
+                    </div>
+                </div>
+                <!-- Skill 5 -->
+                <div class="col">
+                    <div class="skill-icon-box">
+                        <i class="bi bi-shield-lock text-success"></i>
+                        <span class="skill-name">Data Security</span>
+                    </div>
+                </div>
+                <!-- Skill 6 -->
+                <div class="col">
+                    <div class="skill-icon-box">
+                        <i class="bi bi-code-slash text-danger"></i>
+                        <span class="skill-name">ASP.NET MVC</span>
+                    </div>
+                </div>
+                <!-- Skill 7 -->
+                <div class="col">
+                    <div class="skill-icon-box">
+                        <i class="bi bi-diagram-3 text-secondary"></i>
+                        <span class="skill-name">Data Modeling</span>
+                    </div>
+                </div>
+                <!-- Skill 8 -->
+                <div class="col">
+                    <div class="skill-icon-box">
+                        <i class="bi bi-robot text-white"></i>
+                        <span class="skill-name">AI Fundamentals</span>
+                    </div>
+                </div>
+                <!-- Skill 9: FastAPI -->
+                <div class="col">
+                    <div class="skill-icon-box">
+                        <i class="bi bi-lightning-charge text-info"></i>
+                        <span class="skill-name">FastAPI</span>
+                    </div>
+                </div>
+                <!-- Skill 10: Streamlit -->
+                <div class="col">
+                    <div class="skill-icon-box">
+                        <i class="bi bi-bar-chart-line text-danger"></i>
+                        <span class="skill-name">Streamlit</span>
+                    </div>
+                </div>
+                <!-- Skill 11: Microsoft SQL Server -->
+                <div class="col">
+                    <div class="skill-icon-box">
+                        <i class="bi bi-server text-white"></i>
+                        <span class="skill-name">Microsoft SQL Server</span>
+                    </div>
+                </div>
+                <!-- Skill 12: PostgreSQL -->
+                <div class="col">
+                    <div class="skill-icon-box">
+                        <i class="bi bi-database text-primary"></i>
+                        <span class="skill-name">PostgreSQL</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Experience & Proficiency Split Section -->
+    <section id="experience" class="py-5">
+        <div class="container py-4">
+            <div class="row">
+                <!-- Timeline Column -->
+                <div class="col-lg-6 mb-5 mb-lg-0 pe-lg-5">
+                    <h3 class="mb-5 border-bottom border-dark pb-3">Education & Experience</h3>
+
+                    <div class="timeline-item">
+                        <span class="timeline-date">Present</span>
+                        <!-- Typo corrected: SFA -> SFIA -->
+                        <h5 class="text-white">Data Engineer Practitioner SFIA</h5>
+                        <p class="text-muted small mb-0">Project Y x Capaciti Graduate Engineer Program</p>
+                        <p class="text-muted small mt-2">Specializing in Data Engineering and AI/Low Code. Currently
+                            acquiring the <strong>IBM Data Engineering Professional Certificate</strong>.</p>
+                    </div>
+
+                    <div class="timeline-item">
+                        <span class="timeline-date">Bootcamp</span>
+                        <h5 class="text-white">AI, Data & Cloud Engineering</h5>
+                        <p class="text-muted small mb-0">Project Y x Capaciti</p>
+                        <p class="text-muted small mt-2">Explored AI/Low Code Engineering, Data Engineering, and Cloud
+                            Engineering before specializing.</p>
+                    </div>
+
+                    <div class="timeline-item">
+                        <span class="timeline-date">Past</span>
+                        <h5 class="text-white">NQF4 Systems Development Learnership</h5>
+                        <p class="text-muted small mb-0">Full Stack Development</p>
+                        <p class="text-muted small mt-2">Built robust ITSM systems using Agile methodologies and ASP.NET
+                            MVC.</p>
+                    </div>
+
+                    <div class="timeline-item">
+                        <span class="timeline-date">Foundation</span>
+                        <h5 class="text-white">Cybersecurity Bootcamp</h5>
+                        <p class="text-muted small mb-0">Hyperiondev</p>
+                        <p class="text-muted small mt-2">Gained core knowledge in data integrity, governance, and secure
+                            infrastructure.</p>
+                    </div>
+                </div>
+
+                <!-- Proficiency Bars Column -->
+                <div class="col-lg-6">
+                    <h3 class="mb-5 border-bottom border-dark pb-3">Proficiency</h3>
+
+                    <div class="mb-4">
+                        <div class="progress-label">
+                            <span>Cloud Engineering (Azure)</span>
+                            <span class="text-accent">90%</span>
+                        </div>
+                        <div class="progress">
+                            <div class="progress-bar" role="progressbar" style="width: 90%"></div>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <div class="progress-label">
+                            <span>Data Modeling & SQL</span>
+                            <span class="text-accent">85%</span>
+                        </div>
+                        <div class="progress">
+                            <div class="progress-bar" role="progressbar" style="width: 85%"></div>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <div class="progress-label">
+                            <span>Python & PySpark</span>
+                            <span class="text-accent">80%</span>
+                        </div>
+                        <div class="progress">
+                            <div class="progress-bar" role="progressbar" style="width: 80%"></div>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <div class="progress-label">
+                            <span>Data Governance & Security</span>
+                            <span class="text-accent">75%</span>
+                        </div>
+                        <div class="progress">
+                            <div class="progress-bar" role="progressbar" style="width: 75%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Certifications Section (Horizontal Scroll Reel) -->
+    <section id="certifications" class="py-5">
+        <div class="container">
+            <div class="text-center mb-5">
+                <h6 class="text-accent text-uppercase">Credentials</h6>
+                <h2 class="text-white">Certifications</h2>
+                <p class="text-muted small">Swipe to view credentials <i class="bi bi-arrow-right"></i></p>
+            </div>
+
+            <div class="project-reel">
+                <!-- Cert 1: Azure AI Engineer Associate -->
+                <div class="cert-card-wrapper">
+                    <div class="cert-card">
+                        <div class="cert-img-wrapper">
+                            <!-- Replace src with your certificate image -->
+                            <img src="https://placehold.co/200x150/003344/00e5ff?text=AI-102" alt="AI-102 Certificate">
+                        </div>
+                        <div class="cert-info">
+                            <span class="cert-badge">AI-102</span>
+                            <h5>Azure AI Engineer Associate</h5>
+                            <p>Validation of managing and deploying AI solutions on Azure.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Cert 2: Azure AI Fundamentals -->
+                <div class="cert-card-wrapper">
+                    <div class="cert-card">
+                        <div class="cert-img-wrapper">
+                            <!-- Replace src with your certificate image -->
+                            <img src="https://placehold.co/200x150/111111/444444?text=AI-900" alt="AI-900 Certificate">
+                        </div>
+                        <div class="cert-info">
+                            <span class="cert-badge">AI-900</span>
+                            <h5>Azure AI Fundamentals</h5>
+                            <p>Foundational knowledge of machine learning and AI concepts.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Cert 3: Microsoft 365 Fundamentals -->
+                <div class="cert-card-wrapper">
+                    <div class="cert-card">
+                        <div class="cert-img-wrapper">
+                            <!-- Replace src with your certificate image -->
+                            <img src="https://placehold.co/200x150/111111/444444?text=MS-900" alt="MS-900 Certificate">
+                        </div>
+                        <div class="cert-info">
+                            <span class="cert-badge">MS-900</span>
+                            <h5>Microsoft 365 Fundamentals</h5>
+                            <p>Understanding of cloud concepts and Microsoft 365 SaaS services.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Cert 4: Agile with Atlassian Jira -->
+                <div class="cert-card-wrapper">
+                    <a href="img/Coursera Atlassian Agile with Atlassian Jira.pdf" target="_blank"
+                        style="text-decoration: none; color: inherit;">
+                        <div class="cert-card">
+                            <div class="cert-img-wrapper">
+                                <img src="https://placehold.co/200x150/003344/00e5ff?text=Jira"
+                                    alt="Agile with Jira Certificate">
+                            </div>
+                            <div class="cert-info">
+                                <span class="cert-badge">Coursera</span>
+                                <h5>Agile with Atlassian Jira</h5>
+                                <p>Agile project management with Jira Software Cloud.</p>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+
+                <!-- Cert 5: Version Control with Git -->
+                <div class="cert-card-wrapper">
+                    <a href="img/Coursera Atlassian Version Control with Git.pdf" target="_blank"
+                        style="text-decoration: none; color: inherit;">
+                        <div class="cert-card">
+                            <div class="cert-img-wrapper">
+                                <img src="https://placehold.co/200x150/111111/444444?text=Git"
+                                    alt="Version Control with Git Certificate">
+                            </div>
+                            <div class="cert-info">
+                                <span class="cert-badge">Coursera</span>
+                                <h5>Version Control with Git</h5>
+                                <p>Git version control fundamentals and collaboration.</p>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+
+                <!-- Cert 6: Generative AI with LLMs -->
+                <div class="cert-card-wrapper">
+                    <a href="img/Coursera Generative AI with Large Language Models.pdf" target="_blank"
+                        style="text-decoration: none; color: inherit;">
+                        <div class="cert-card">
+                            <div class="cert-img-wrapper">
+                                <img src="https://placehold.co/200x150/003344/00e5ff?text=GenAI+LLMs"
+                                    alt="Generative AI with LLMs Certificate">
+                            </div>
+                            <div class="cert-info">
+                                <span class="cert-badge">Coursera</span>
+                                <h5>GenAI with LLMs</h5>
+                                <p>Deep dive into Generative AI and Large Language Models.</p>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+
+                <!-- Cert 7: Intro to Generative AI -->
+                <div class="cert-card-wrapper">
+                    <a href="img/Coursera Google Cloud Introduction to Generative AI.pdf" target="_blank"
+                        style="text-decoration: none; color: inherit;">
+                        <div class="cert-card">
+                            <div class="cert-img-wrapper">
+                                <img src="https://placehold.co/200x150/111111/444444?text=Google+Cloud"
+                                    alt="Intro to GenAI Certificate">
+                            </div>
+                            <div class="cert-info">
+                                <span class="cert-badge">Google Cloud</span>
+                                <h5>Intro to Generative AI</h5>
+                                <p>Fundamentals of Generative AI concepts on Google Cloud.</p>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+
+                <!-- Cert 8: Power Platform Fundamentals -->
+                <div class="cert-card-wrapper">
+                    <a href="img/Coursera Power Platform Fundamentals.pdf" target="_blank"
+                        style="text-decoration: none; color: inherit;">
+                        <div class="cert-card">
+                            <div class="cert-img-wrapper">
+                                <img src="https://placehold.co/200x150/003344/00e5ff?text=Power+Plat"
+                                    alt="Power Platform Fundamentals Certificate">
+                            </div>
+                            <div class="cert-info">
+                                <span class="cert-badge">Microsoft</span>
+                                <h5>Power Platform Fundamentals</h5>
+                                <p>Building business solutions with Microsoft Power Platform.</p>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+
+                <!-- Spacer for scroll feel -->
+                <div class="cert-card-wrapper" style="min-width: 50px; max-width: 50px;"></div>
+
+            </div>
+
+            <!-- Digital Badges Subsection -->
+            <div class="row mt-5 pt-4 justify-content-center">
+                <div class="col-12 text-center mb-4">
+                    <h5 class="text-white text-uppercase letter-spacing-2"
+                        style="font-size: 0.9rem; color: var(--text-muted);">Digital Badges</h5>
+                </div>
+                <div class="col-md-10">
+                    <div class="d-flex justify-content-center gap-4 flex-wrap">
+
+                        <!-- Badge 1: Bootcamp Completion -->
+                        <div class="digital-badge" data-title="Capaciti Bootcamp">
+                            <!-- Updated src to use your attached image file -->
+                            <img src="img/Bootcamp completion badge.png" alt="Bootcamp Completion Badge">
+                        </div>
+
+                        <!-- Badge 2: Placeholder -->
+                        <div class="digital-badge" data-title="Badge Coming Soon">
+                            <img src="https://placehold.co/150x150/0a0b10/333333?text=Locked" alt="Locked Badge"
+                                style="opacity: 0.5; filter: grayscale(1);">
+                        </div>
+
+                        <!-- Badge 3: Placeholder -->
+                        <div class="digital-badge" data-title="Badge Coming Soon">
+                            <img src="https://placehold.co/150x150/0a0b10/333333?text=Locked" alt="Locked Badge"
+                                style="opacity: 0.5; filter: grayscale(1);">
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- Projects Section (Horizontal Scroll Reel) -->
+    <section id="projects" class="py-5">
+        <div class="container">
+            <div class="text-center mb-5">
+                <h6 class="text-accent text-uppercase">Portfolio</h6>
+                <h2 class="text-white">Featured Projects</h2>
+                <p class="text-muted small">Swipe to explore projects <i class="bi bi-arrow-right"></i></p>
+            </div>
+
+            <div class="project-reel">
+                <!-- Project 1: Student Records Management System (Updated to Python/PostgreSQL) -->
+                <div class="project-card-wrapper">
+                    <div class="project-horizontal-card">
+                        <div class="project-h-img">
+                            <img src="https://placehold.co/600x450/003344/00e5ff?text=Student+Records+ETL"
+                                alt="Student Records System">
+                        </div>
+                        <div class="project-h-info">
+                            <!-- Title & Links Header -->
+                            <div class="d-flex justify-content-between align-items-start mb-1">
+                                <h4>Student Records Platform</h4>
+                                <div class="project-links d-flex gap-2">
+                                    <a href="https://github.com/KOM2047/Student-Records-Management-System.git"
+                                        target="_blank" title="View Code on GitHub"><i class="bi bi-github"></i></a>
+                                    <!-- Optional: Add Render live link if you have one later -->
+                                    <a href="#" class="disabled" style="opacity: 0.5; cursor: not-allowed;"
+                                        title="Deployment Pending"><i class="bi bi-box-arrow-up-right"></i></a>
+                                </div>
+                            </div>
+
+                            <p class="text-muted small mb-3">
+                                Cloud-hosted data platform managing student lifecycles. Features a **3NF PostgreSQL**
+                                schema, **Pandas** ETL pipelines, and automated business logic.
+                            </p>
+                            <div class="d-flex flex-wrap gap-2">
+                                <span class="badge bg-dark border border-secondary text-info">Python</span>
+                                <span class="badge bg-dark border border-secondary text-info">PostgreSQL</span>
+                                <span class="badge bg-dark border border-secondary text-info">Pandas</span>
+                                <span class="badge bg-dark border border-secondary text-info">Render Cloud</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Project 2: Eye-SpendAI -->
+                <div class="project-card-wrapper">
+                    <div class="project-horizontal-card">
+                        <div class="project-h-img">
+                            <img src="https://placehold.co/600x450/111111/444444?text=Eye-SpendAI" alt="Eye-SpendAI">
+                        </div>
+                        <div class="project-h-info">
+                            <!-- Title & Links Header -->
+                            <div class="d-flex justify-content-between align-items-start mb-1">
+                                <h4>AI Expense Guardian</h4>
+                                <div class="project-links d-flex gap-2">
+                                    <a href="https://github.com/KOM2047/Eye-SpendAI.git" target="_blank"
+                                        title="View Code on GitHub"><i class="bi bi-github"></i></a>
+                                </div>
+                            </div>
+
+                            <p class="text-muted small mb-3">
+                                Real-time receipt audit and risk prediction. Uses simulated AI for OCR & risk scoring to
+                                automate expense approvals.
+                            </p>
+                            <div class="d-flex flex-wrap gap-2">
+                                <span class="badge bg-dark border border-secondary text-info">Streamlit</span>
+                                <span class="badge bg-dark border border-secondary text-info">OpenShift</span>
+                                <span class="badge bg-dark border border-secondary text-info">Docker</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Project 3 (Dummy/Future) -->
+                <!-- Project 3: Study_ZoneAI -->
+                <div class="project-card-wrapper">
+                    <div class="project-horizontal-card">
+                        <div class="project-h-img">
+                            <img src="https://placehold.co/600x450/003344/00e5ff?text=Study_ZoneAI" alt="Study_ZoneAI">
+                        </div>
+                        <div class="project-h-info">
+                            <!-- Title & Links Header -->
+                            <div class="d-flex justify-content-between align-items-start mb-1">
+                                <h4>Study_ZoneAI</h4>
+                                <div class="project-links d-flex gap-2">
+                                    <a href="https://github.com/KOM2047/Study_ZoneAI" target="_blank"
+                                        title="View Code on GitHub"><i class="bi bi-github"></i></a>
+                                    <a href="https://study-zone-ai.vercel.app/" target="_blank"
+                                        title="View Live Project"><i class="bi bi-box-arrow-up-right"></i></a>
+                                </div>
+                            </div>
+
+                            <p class="text-muted small mb-3">
+                                AI-powered study companion using Google Gemini. Summarizes docs, generates cheat sheets
+                                & quizzes, and enables chat-with-doc.
+                            </p>
+                            <div class="d-flex flex-wrap gap-2">
+                                <span class="badge bg-dark border border-secondary text-info">Python</span>
+                                <span class="badge bg-dark border border-secondary text-info">FastAPI</span>
+                                <span class="badge bg-dark border border-secondary text-info">Google Gemini</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Spacer -->
+                <div class="project-card-wrapper" style="min-width: 50px; max-width: 50px;"></div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer id="contact" class="py-5 mt-5 text-center">
+        <div class="container">
+            <h2 class="mb-4">Let's work together.</h2>
+            <p class="text-muted mb-4">Ready to build better data infrastructure?</p>
+
+            <div class="d-flex justify-content-center gap-3 mb-5">
+                <!-- Added target="_blank" to ensure redirection works -->
+                <a href="https://www.linkedin.com/in/kabelo-modimoeng" target="_blank"
+                    class="btn btn-outline-light rounded-circle p-3"
+                    style="width: 50px; height: 50px; display: flex; align-items: center; justify-content: center;">
+                    <i class="bi bi-linkedin"></i>
+                </a>
+                <a href="mailto:kabeloofentsemodimoeng@gmail.com" class="btn btn-outline-light rounded-circle p-3"
+                    style="width: 50px; height: 50px; display: flex; align-items: center; justify-content: center;">
+                    <i class="bi bi-envelope-fill"></i>
+                </a>
+                <a href="https://github.com/KOM2047" target="_blank" class="btn btn-outline-light rounded-circle p-3"
+                    style="width: 50px; height: 50px; display: flex; align-items: center; justify-content: center;">
+                    <i class="bi bi-github"></i>
+                </a>
+            </div>
+
+            <p class="small text-muted mb-0">&copy; 2025 Kabelo Modimoeng. All Rights Reserved.</p>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Typing Effect Script -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // Typing Effect
+            const text = "Kabelo Modimoeng";
+            const element = document.getElementById('typewriter-text');
+            const speed = 100; // Speed in milliseconds
+            let index = 0;
+
+            function type() {
+                if (index < text.length) {
+                    element.textContent += text.charAt(index);
+                    index++;
+                    setTimeout(type, speed);
+                }
+            }
+
+            // Start typing after a small delay
+            setTimeout(type, 500);
+
+            // Email Copy Functionality (Fix for logic)
+            const emailBtn = document.querySelector('a[href^="mailto:"]');
+            if (emailBtn) {
+                emailBtn.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    const email = this.getAttribute('href').replace('mailto:', '');
+
+                    // Fallback copy method for wider browser support in iframes
+                    const textarea = document.createElement('textarea');
+                    textarea.value = email;
+                    document.body.appendChild(textarea);
+                    textarea.select();
+                    try {
+                        document.execCommand('copy');
+
+                        // Visual Feedback (Change icon to checkmark)
+                        const icon = this.querySelector('i');
+                        const originalClass = icon.className;
+
+                        // Switch to checkmark
+                        icon.className = 'bi bi-check-lg';
+                        icon.style.color = '#00e5ff'; // Accent color
+
+                        setTimeout(() => {
+                            icon.className = originalClass;
+                            icon.style.color = ''; // Reset color
+                        }, 2000);
+
+                    } catch (err) {
+                        console.error('Failed to copy email', err);
+                        // Fallback: just try opening the mailto link if copy fails
+                        window.location.href = this.getAttribute('href');
+                    }
+                    document.body.removeChild(textarea);
+                });
+            }
+
+            // Scroll listener removed as requested. Hero section is now stationary.
+        });
+    </script>
+</body>
+
+</html>
